@@ -16,12 +16,13 @@ const getBrowser = async () => {
   browserInstance = await puppeteer.launch({
     executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome",
     headless: "new",
+    protocolTimeout: 120000,
     args: [
       "--no-sandbox",
       "--disable-setuid-sandbox",
       "--disable-dev-shm-usage",
       "--disable-gpu",
-      "--single-process",
+      "--no-zygote",
     ],
   });
 
