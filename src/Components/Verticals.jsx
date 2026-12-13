@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import gov from '../assets/government.avif';
-import defence from '../assets/defence.jpeg';
+import defence from '../assets/Defence.avif';
 import retail from '../assets/retail.avif';
 import hotel from '../assets/hotel.avif';
 import healthcare from '../assets/healthcare.avif';
