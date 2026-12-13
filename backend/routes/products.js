@@ -180,27 +180,15 @@ router.put("/products/:id", verifyToken, async (req, res) => {
       { new: true }
     );
 
-    // Delete old datasheet (both from Firebase and cache)
-    if (existing.datasheet) {
-      await deleteFromFirebase(existing.datasheet);
-    }
-    pdfCache.delete(existing.slug); // invalidate cache on update
+    pdfCache.delete(existing.slug);
 
-    // FIX: datasheetUrl declared outside if block (was a ReferenceError before)
-    let datasheetUrl = null;
-    if (
-      req.body.name ||
-      req.body.description ||
-      req.body.features ||
-      req.body.specifications
-    ) {
-      datasheetUrl = await generateAndUploadDatasheet(updated);
-    }
-
+    const datasheetUrl = await generateAndUploadDatasheet(updated);
     if (datasheetUrl) {
       updated.datasheet = datasheetUrl;
       await updated.save();
       console.log("Datasheet regenerated for:", updated.slug);
+    } else {
+      console.error("Datasheet regeneration FAILED for:", updated.slug);
     }
 
     // Log changes

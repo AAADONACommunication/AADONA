@@ -7,6 +7,7 @@ const pdfCache = new Map();
 const PDF_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
 const generateAndUploadDatasheet = async (product) => {
+  let page = null;
   try {
     // Check in-memory cache first
     const cached = pdfCache.get(product.slug);
@@ -17,7 +18,7 @@ const generateAndUploadDatasheet = async (product) => {
 
     const html = await buildDatasheetHTML(product);
     const browser = await getBrowser();
-    const page = await browser.newPage();
+    page = await browser.newPage();
 
     // Match HTML page width exactly (794px = A4 width at 96dpi)
     await page.setViewport({ width: 794, height: 1123, deviceScaleFactor: 1 });
@@ -34,8 +35,6 @@ const generateAndUploadDatasheet = async (product) => {
       margin: { top: 0, right: 0, bottom: 0, left: 0 },
     });
 
-    await page.close();
-
     const fileName = `${product.slug}.pdf`;
     const url = await saveBufferToVPS(pdfBuffer, "datasheets", fileName);
     console.log("Datasheet saved to VPS:", url);
@@ -47,6 +46,8 @@ const generateAndUploadDatasheet = async (product) => {
   } catch (err) {
     console.log("Datasheet generation failed:", err.message);
     return null;
+  } finally {
+    if (page) await page.close().catch(() => {});
   }
 };
 
