@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import gov from '../assets/government.avif';
+import defence from '../assets/defence.jpeg';
 import retail from '../assets/retail.avif';
 import hotel from '../assets/hotel.avif';
 import healthcare from '../assets/healthcare.avif';
@@ -12,12 +13,13 @@ import industries from '../assets/industries.avif';
 const cards = [
   { id: 1, name: "Enterprise", category: "Key Markets", image: enterprise, tag: "Corporate" },
   { id: 2, name: "Government", category: "Key Markets", image: gov, tag: "Public Sector" },
-  { id: 3, name: "City-WiFi", category: "Key Markets", image: citywifi, tag: "Smart City" },
-  { id: 4, name: "Industries", category: "Key Markets", image: industries, tag: "Manufacturing" },
-  { id: 5, name: "Hotels", category: "Key Markets", image: hotel, tag: "Hospitality" },
-  { id: 6, name: "Educational Institutes", category: "Key Markets", image: educationalinstitutes, tag: "Education" },
-  { id: 7, name: "Health Care", category: "Key Markets", image: healthcare, tag: "Medical" },
-  { id: 8, name: "Retail", category: "Key Markets", image: retail, tag: "Commerce" },
+  { id: 3, name: "Defence", category: "Key Markets", image: defence, tag: "Defence" },
+  { id: 4, name: "City-WiFi", category: "Key Markets", image: citywifi, tag: "Smart City" },
+  { id: 5, name: "Industries", category: "Key Markets", image: industries, tag: "Manufacturing" },
+  { id: 6, name: "Hotels", category: "Key Markets", image: hotel, tag: "Hospitality" },
+  { id: 7, name: "Educational Institutes", category: "Key Markets", image: educationalinstitutes, tag: "Education" },
+  { id: 8, name: "Health Care", category: "Key Markets", image: healthcare, tag: "Medical" },
+  { id: 9, name: "Retail", category: "Key Markets", image: retail, tag: "Commerce" },
 ];
 
 function Card({ card, priority = false }) {
@@ -28,7 +30,7 @@ function Card({ card, priority = false }) {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       aria-label={`${card.name} – ${card.tag}`}
-      className={`relative overflow-hidden rounded-2xl cursor-pointer aspect-[3/4] transition-all duration-500
+      className={`relative overflow-hidden rounded-2xl cursor-pointer aspect-[16/10] transition-all duration-500
         ${hovered
           ? "shadow-[0_32px_64px_rgba(146,6,9,0.3),0_0_24px_rgba(161,109,54,0.35)] -translate-y-3 scale-[1.02]"
           : "shadow-[0_8px_32px_rgba(0,0,0,0.3)] translate-y-0 scale-100"
@@ -73,7 +75,7 @@ function Card({ card, priority = false }) {
         >
           {card.name}
         </h3>
-        {/* Bronze accent tick (same as counter) */}
+        {/* Bronze accent tick */}
         <div
           aria-hidden="true"
           className={`h-[3px] rounded-full mt-2 bg-[#a16d36] transition-all duration-300
@@ -99,7 +101,7 @@ export default function VerticalsSection() {
         <title>Verticals We Address – AADONA IT Solutions</title>
         <meta
           name="description"
-          content="AADONA provides IT solutions across key verticals – Enterprise, Government, City-WiFi, Industries, Hotels, Education, Healthcare, and Retail sectors in India."
+          content="AADONA provides IT solutions across key verticals – Enterprise, Government, Defence, City-WiFi, Industries, Hotels, Education, Healthcare, and Retail sectors in India."
         />
 
         {/* JSON-LD: Each vertical as a service */}
@@ -135,13 +137,13 @@ export default function VerticalsSection() {
 
         {/* Cards Grid */}
         <ul
-          className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5 max-w-7xl mx-auto list-none p-0 m-0"
+          className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 md:gap-5 max-w-6xl mx-auto list-none p-0 m-0"
           aria-label="Key market verticals"
         >
           {cards.map((card, index) => (
             <li key={card.id}>
-              {/* First 4 cards load eagerly (above fold), rest lazy */}
-              <Card card={card} priority={index < 4} />
+              {/* First 3 cards load eagerly (above fold), rest lazy */}
+              <Card card={card} priority={index < 3} />
             </li>
           ))}
         </ul>
