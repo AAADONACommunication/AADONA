@@ -236,7 +236,7 @@ export default function VerticalsSection() {
       </Helmet>
 
       <section
-        className="md:min-h-screen px-4 sm:px-6 md:px-10 pt-8 pb-6 md:py-16 mb-0 md:mb-10 bg-white font-['Poppins',sans-serif] font-semibold"
+        className="md:min-h-screen px-4 sm:px-6 md:px-10 pt-12 pb-10 mt-4 mb-4 md:mt-0 md:mb-10 md:py-16 bg-white font-['Poppins',sans-serif] font-semibold"
         aria-labelledby="verticals-heading"
       >
         {/* Header */}
