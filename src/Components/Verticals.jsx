@@ -240,7 +240,7 @@ export default function VerticalsSection() {
         aria-labelledby="verticals-heading"
       >
         {/* Header */}
-        <header className="bg-white px-4 md:px-8 mb-6 md:mb-12 pb-0 md:pb-6 text-center">
+        <header className="bg-white px-4 md:px-8 mb-12 md:mb-12 pb-0 md:pb-6 text-center">
           <h2
             id="verticals-heading"
             className="text-3xl md:text-4xl font-semibold text-[#c42126] m-0"
