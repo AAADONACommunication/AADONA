@@ -234,39 +234,38 @@ export default function VerticalsSection() {
           })}
         </script>
       </Helmet>
-
-      <section
-        className="md:min-h-screen px-4 sm:px-6 md:px-10 pt-8 pb-6 md:py-16 mb-0 md:mb-10 bg-white font-['Poppins',sans-serif] font-semibold"
-        aria-labelledby="verticals-heading"
+<section
+  className="flex items-start justify-center font-['Poppins',sans-serif] font-semibold mb-18"
+  aria-labelledby="verticals-heading"
+>
+  <div className="w-full max-w-7xl mt-6">
+    <div className="px-2 py-4 sm:px-4 sm:py-4">
+      <h2
+        id="verticals-heading"
+        className="text-4xl font-semibold text-[#c42126] mb-8 text-center m-0"
       >
-        {/* Header */}
-        <header className="bg-white px-4 md:px-8 mb-6 md:mb-12 pb-0 md:pb-6 text-center">
-          <h2
-            id="verticals-heading"
-            className="text-3xl md:text-4xl font-semibold text-[#c42126] m-0"
-          >
-            Verticals We Address
-          </h2>
-        </header>
+        Verticals We Address
+      </h2>
 
-        {/* Mobile: auto-sliding carousel with peeking cards */}
-        <div className="md:hidden">
-          <MobileCarousel items={cards} />
-        </div>
+      {/* Mobile: auto-sliding carousel with peeking cards */}
+      <div className="md:hidden">
+        <MobileCarousel items={cards} />
+      </div>
 
-        {/* Tablet/Desktop: grid */}
-        <ul
-          className="hidden md:grid md:grid-cols-3 gap-5 max-w-6xl mx-auto list-none p-0 m-0"
-          aria-label="Key market verticals"
-        >
-          {cards.map((card, index) => (
-            <li key={card.id}>
-              {/* First 3 cards load eagerly (above fold), rest lazy */}
-              <Card card={card} priority={index < 3} />
-            </li>
-          ))}
-        </ul>
-      </section>
+      {/* Tablet/Desktop: grid */}
+      <ul
+        className="hidden md:grid md:grid-cols-3 gap-5 max-w-6xl mx-auto list-none p-0 m-0"
+        aria-label="Key market verticals"
+      >
+        {cards.map((card, index) => (
+          <li key={card.id}>
+            <Card card={card} priority={index < 3} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
     </>
   );
 }
