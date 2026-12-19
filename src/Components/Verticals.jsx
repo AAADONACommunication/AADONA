@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Helmet } from "react-helmet-async";
 import gov from '../assets/government.avif';
 import defence from '../assets/Defence.avif';
@@ -22,18 +22,22 @@ const cards = [
   { id: 9, name: "Retail", category: "Key Markets", image: retail, tag: "Commerce" },
 ];
 
-function Card({ card, priority = false }) {
+function Card({ card, priority = false, flat = false }) {
   const [hovered, setHovered] = useState(false);
+  // flat = used inside mobile carousel: no shadow, no hover lift/scale
+  const active = hovered && !flat;
 
   return (
     <article
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       aria-label={`${card.name} – ${card.tag}`}
-      className={`relative overflow-hidden rounded-2xl cursor-pointer aspect-[16/10] transition-all duration-500
-        ${hovered
-          ? "shadow-[0_32px_64px_rgba(146,6,9,0.3),0_0_24px_rgba(161,109,54,0.35)] -translate-y-3 scale-[1.02]"
-          : "shadow-[0_8px_32px_rgba(0,0,0,0.3)] translate-y-0 scale-100"
+      className={`relative overflow-hidden rounded-2xl cursor-pointer aspect-[4/3] md:aspect-[16/10] transition-all duration-500
+        ${flat
+          ? "shadow-none"
+          : active
+            ? "shadow-[0_32px_64px_rgba(146,6,9,0.3),0_0_24px_rgba(161,109,54,0.35)] -translate-y-3 scale-[1.02]"
+            : "shadow-[0_8px_32px_rgba(0,0,0,0.3)] translate-y-0 scale-100"
         }`}
     >
       {/* Image */}
@@ -44,7 +48,7 @@ function Card({ card, priority = false }) {
         decoding="async"
         draggable="false"
         className={`w-full h-full object-cover transition-transform duration-700 ease-out
-          ${hovered ? "scale-110" : "scale-100"}`}
+          ${active ? "scale-110" : "scale-100"}`}
       />
 
       {/* Top Tag Badge */}
@@ -60,7 +64,7 @@ function Card({ card, priority = false }) {
       <div
         aria-hidden="true"
         className={`absolute inset-0 transition-all duration-500
-          ${hovered
+          ${active
             ? "bg-gradient-to-t from-[#920609]/60 via-[#a16d36]/20 to-transparent"
             : "bg-gradient-to-t from-black/75 via-black/10 to-transparent"
           }`}
@@ -71,7 +75,7 @@ function Card({ card, priority = false }) {
         <h3
           className={`text-xl font-semibold text-white leading-tight tracking-tight
             transition-all duration-300
-            ${hovered ? "translate-y-0" : "translate-y-1"}`}
+            ${active ? "translate-y-0" : "translate-y-1"}`}
         >
           {card.name}
         </h3>
@@ -79,7 +83,7 @@ function Card({ card, priority = false }) {
         <div
           aria-hidden="true"
           className={`h-[3px] rounded-full mt-2 bg-[#a16d36] transition-all duration-300
-            ${hovered ? "w-12" : "w-7"}`}
+            ${active ? "w-12" : "w-7"}`}
         />
       </div>
 
@@ -87,9 +91,119 @@ function Card({ card, priority = false }) {
       <div
         aria-hidden="true"
         className={`absolute inset-0 rounded-2xl border pointer-events-none transition-all duration-300
-          ${hovered ? "border-[#a16d36]/70" : "border-white/5"}`}
+          ${active ? "border-[#a16d36]/70" : "border-white/5"}`}
       />
     </article>
+  );
+}
+
+function MobileCarousel({ items }) {
+  const total = items.length;
+  // [last clone, ...real slides, first clone] for a seamless infinite loop
+  const slides = [items[total - 1], ...items, items[0]];
+
+  const [pos, setPos] = useState(1); // 1 = first real slide
+  const [animate, setAnimate] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const touchStartX = useRef(null);
+
+  const next = () => {
+    if (pos >= total + 1) return;
+    setAnimate(true);
+    setPos((p) => p + 1);
+  };
+
+  const prev = () => {
+    if (pos <= 0) return;
+    setAnimate(true);
+    setPos((p) => p - 1);
+  };
+
+  // Auto-slide every 3s
+  useEffect(() => {
+    if (paused) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) return;
+
+    const id = setInterval(() => {
+      setAnimate(true);
+      setPos((p) => (p >= total + 1 ? p : p + 1));
+    }, 3000);
+    return () => clearInterval(id);
+  }, [paused, total]);
+
+  // When we land on a clone, jump to the real slide with no animation
+  const handleTransitionEnd = (e) => {
+    if (e.target !== e.currentTarget) return;
+    if (pos === total + 1) {
+      setAnimate(false);
+      setPos(1);
+    } else if (pos === 0) {
+      setAnimate(false);
+      setPos(total);
+    }
+  };
+
+  const onTouchStart = (e) => {
+    setPaused(true);
+    touchStartX.current = e.touches[0].clientX;
+  };
+
+  const onTouchEnd = (e) => {
+    const diff = touchStartX.current - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 40) diff > 0 ? next() : prev();
+    touchStartX.current = null;
+    setPaused(false);
+  };
+
+  const activeDot = (((pos - 1) % total) + total) % total;
+
+  return (
+    <div
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Key market verticals"
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
+    >
+      {/* Slides are 88% wide, so the next/previous cards peek from the sides */}
+      <div className="overflow-hidden">
+        <div
+          className={`flex ${animate ? "transition-transform duration-700 ease-in-out" : ""}`}
+          style={{ transform: `translateX(calc(6% - ${pos * 88}%))` }}
+          onTransitionEnd={handleTransitionEnd}
+        >
+          {slides.map((card, i) => (
+            <div
+              key={i}
+              className={`w-[88%] shrink-0 px-1.5 transition-transform duration-700 ease-in-out
+                ${i === pos ? "scale-100" : "scale-95"}`}
+              aria-hidden={i !== pos ? "true" : undefined}
+            >
+              <Card card={card} priority={i <= 2} flat />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Dots */}
+      <div className="flex justify-center gap-2 mt-4">
+        {items.map((card, i) => (
+          <button
+            key={card.id}
+            type="button"
+            aria-label={`Go to ${card.name}`}
+            onClick={() => {
+              setAnimate(true);
+              setPos(i + 1);
+            }}
+            className={`h-2 rounded-full transition-all duration-300 ${
+              activeDot === i ? "w-6 bg-[#c42126]" : "w-2 bg-gray-300"
+            }`}
+          />
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -122,22 +236,27 @@ export default function VerticalsSection() {
       </Helmet>
 
       <section
-        className="min-h-screen px-4 sm:px-6 md:px-10 py-10 md:py-16 mb-10 bg-white font-['Poppins',sans-serif] font-semibold"
+        className="md:min-h-screen px-4 sm:px-6 md:px-10 pt-8 pb-6 md:py-16 mb-0 md:mb-10 bg-white font-['Poppins',sans-serif] font-semibold"
         aria-labelledby="verticals-heading"
       >
         {/* Header */}
-        <header className="bg-white px-8 mb-12 pb-6 text-center">
+        <header className="bg-white px-4 md:px-8 mb-6 md:mb-12 pb-0 md:pb-6 text-center">
           <h2
             id="verticals-heading"
-            className="text-4xl font-semibold text-[#c42126] m-0"
+            className="text-3xl md:text-4xl font-semibold text-[#c42126] m-0"
           >
             Verticals We Address
           </h2>
         </header>
 
-        {/* Cards Grid */}
+        {/* Mobile: auto-sliding carousel with peeking cards */}
+        <div className="md:hidden">
+          <MobileCarousel items={cards} />
+        </div>
+
+        {/* Tablet/Desktop: grid */}
         <ul
-          className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 md:gap-5 max-w-6xl mx-auto list-none p-0 m-0"
+          className="hidden md:grid md:grid-cols-3 gap-5 max-w-6xl mx-auto list-none p-0 m-0"
           aria-label="Key market verticals"
         >
           {cards.map((card, index) => (
